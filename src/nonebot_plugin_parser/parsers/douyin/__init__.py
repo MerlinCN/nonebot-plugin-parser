@@ -8,6 +8,7 @@ from ..base import (
     COMMON_TIMEOUT,
     Platform,
     BaseParser,
+    ParseResult,
     PlatformEnum,
     ParseException,
     handle,
@@ -45,7 +46,8 @@ class DouyinParser(BaseParser):
         aweme_id = searched.group("aweme_id")
         return await self.parse_aweme(aweme_id)
 
-    async def parse_aweme(self, aweme_id: str):
+    async def parse_aweme(self, aweme_id: str) -> ParseResult:
+        """解析指定抖音作品并构建媒体内容。"""
         async with AsyncClient(
             headers=self.headers,
             timeout=COMMON_TIMEOUT,
@@ -92,27 +94,27 @@ class DouyinParser(BaseParser):
         # 添加图片内容
         if images := aweme.images:
             for image in images:
-                if image.clip_type == 2 or image.clip_type is None:
+                if image.live_photo_type is not None and (image_video := image.video):
+                    result.contents.append(
+                        self.create_gif(
+                            image_video.play_addr.url,
+                            cover_url=image_video.cover.url_list[-1],
+                        )
+                    )
+                else:
                     result.contents.append(
                         self.create_image(
                             url_or_task=image.url_list[-1],
                         )
                     )
-                elif image_video := image.video:
-                    result.contents.extend(
-                        [
-                            self.create_image(
-                                url_or_task=image_video.cover.url_list[-1],
-                            ),
-                            self.create_video(url_or_task=image_video.play_addr.url),
-                        ]
-                    )
         # 添加视频内容
         elif video := aweme.video:
-            result.video = self.create_video(
-                video.play_addr.url,
-                video.cover_original_scale.url_list[-1] if video.cover_original_scale else video.cover.url_list[-1],
-                video.duration // 1000,
+            result.contents.append(
+                self.create_video(
+                    video.play_addr.url,
+                    video.cover_original_scale.url_list[-1] if video.cover_original_scale else video.cover.url_list[-1],
+                    video.duration // 1000,
+                )
             )
 
         return result

@@ -1,0 +1,210 @@
+{
+  "aweme_detail": {
+    "aweme_id": "7632899651956323685",
+    "author": {
+      "uid": "3019685552720025",
+      "nickname": "鹿边白",
+      "avatar_thumb": {
+        "url_list": [
+          "https://example.com/avatar.jpg"
+        ]
+      },
+      "signature": "我喜欢你\n世界上另一个我@粽子淞"
+    },
+    "share_info": {
+      "share_desc": "在抖音，记录美好生活",
+      "share_desc_info": "#在抖音，记录美好生活#坦白说你才是我的珍宝 #洛天依 #御姐 #成年人 #大姐姐 #三分妄想"
+    },
+    "create_time": 1777172939,
+    "share_url": "https://www.douyin.com/note/7632899651956323685",
+    "images": [
+      {
+        "url_list": [
+          "https://example.com/static-1.jpg"
+        ],
+        "video": {
+          "cover": {
+            "url_list": [
+              "https://example.com/cover-1.jpg"
+            ]
+          },
+          "duration": 2934,
+          "play_addr": {
+            "uri": "live-photo-1"
+          }
+        },
+        "live_photo_type": 1
+      },
+      {
+        "url_list": [
+          "https://example.com/static-2.jpg"
+        ],
+        "video": {
+          "cover": {
+            "url_list": [
+              "https://example.com/cover-2.jpg"
+            ]
+          },
+          "duration": 1567,
+          "play_addr": {
+            "uri": "live-photo-2"
+          }
+        },
+        "live_photo_type": 1
+      },
+      {
+        "url_list": [
+          "https://example.com/static-3.jpg"
+        ],
+        "video": {
+          "cover": {
+            "url_list": [
+              "https://example.com/cover-3.jpg"
+            ]
+          },
+          "duration": 1934,
+          "play_addr": {
+            "uri": "live-photo-3"
+          }
+        },
+        "live_photo_type": 1
+      },
+      {
+        "url_list": [
+          "https://example.com/static-4.jpg"
+        ],
+        "video": {
+          "cover": {
+            "url_list": [
+              "https://example.com/cover-4.jpg"
+            ]
+          },
+          "duration": 2167,
+          "play_addr": {
+            "uri": "live-photo-4"
+          }
+        },
+        "live_photo_type": 1
+      },
+      {
+        "url_list": [
+          "https://example.com/static-5.jpg"
+        ],
+        "video": {
+          "cover": {
+            "url_list": [
+              "https://example.com/cover-5.jpg"
+            ]
+          },
+          "duration": 2667,
+          "play_addr": {
+            "uri": "live-photo-5"
+          }
+        },
+        "live_photo_type": 1
+      },
+      {
+        "url_list": [
+          "https://example.com/static-6.jpg"
+        ],
+        "video": {
+          "cover": {
+            "url_list": [
+              "https://example.com/cover-6.jpg"
+            ]
+          },
+          "duration": 2600,
+          "play_addr": {
+            "uri": "live-photo-6"
+          }
+        },
+        "live_photo_type": 1
+      },
+      {
+        "url_list": [
+          "https://example.com/static-7.jpg"
+        ],
+        "video": {
+          "cover": {
+            "url_list": [
+              "https://example.com/cover-7.jpg"
+            ]
+          },
+          "duration": 2867,
+          "play_addr": {
+            "uri": "live-photo-7"
+          }
+        },
+        "live_photo_type": 1
+      },
+      {
+        "url_list": [
+          "https://example.com/static-8.jpg"
+        ],
+        "video": {
+          "cover": {
+            "url_list": [
+              "https://example.com/cover-8.jpg"
+            ]
+          },
+          "duration": 2534,
+          "play_addr": {
+            "uri": "live-photo-8"
+          }
+        },
+        "live_photo_type": 1
+      },
+      {
+        "url_list": [
+          "https://example.com/static-9.jpg"
+        ],
+        "video": {
+          "cover": {
+            "url_list": [
+              "https://example.com/cover-9.jpg"
+            ]
+          },
+          "duration": 2867,
+          "play_addr": {
+            "uri": "live-photo-9"
+          }
+        },
+        "live_photo_type": 1
+      },
+      {
+        "url_list": [
+          "https://example.com/static-10.jpg"
+        ],
+        "video": {
+          "cover": {
+            "url_list": [
+              "https://example.com/cover-10.jpg"
+            ]
+          },
+          "duration": 3000,
+          "play_addr": {
+            "uri": "live-photo-10"
+          }
+        },
+        "live_photo_type": 1
+      },
+      {
+        "url_list": [
+          "https://example.com/static-11.jpg"
+        ],
+        "video": {
+          "cover": {
+            "url_list": [
+              "https://example.com/cover-11.jpg"
+            ]
+          },
+          "duration": 3000,
+          "play_addr": {
+            "uri": "live-photo-11"
+          }
+        },
+        "live_photo_type": 1
+      }
+    ]
+  }
+}
