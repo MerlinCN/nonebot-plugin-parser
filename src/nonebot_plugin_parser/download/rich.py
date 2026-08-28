@@ -35,15 +35,9 @@ class DownloadProgress:
         console: Console | None = None,
         auto_refresh: bool = True,
     ) -> None:
-        self._progress = Progress(
-            TextColumn("[bold blue]{task.description}", justify="right"),
-            BarColumn(bar_width=None),
-            "[progress.percentage]{task.percentage:>3.1f}%",
-            "•",
-            DownloadColumn(),
-            console=console,
-            auto_refresh=auto_refresh,
-        )
+        self._console = console
+        self._auto_refresh = auto_refresh
+        self._progress: Progress | None = None
         self._task_ids: set[TaskID] = set()
         self._lock = RLock()
 
@@ -56,7 +50,8 @@ class DownloadProgress:
     @property
     def is_active(self) -> bool:
         """Return whether the shared progress display is running."""
-        return self._progress.live.is_started
+        with self._lock:
+            return self._progress is not None and self._progress.live.is_started
 
     @contextmanager
     def task(
@@ -65,38 +60,68 @@ class DownloadProgress:
         total: int | None = None,
     ) -> Iterator[DownloadProgressTask]:
         """Register one download and always release its progress state."""
-        task_id = self._add_task(description, total)
+        progress, task_id = self._add_task(description, total)
         try:
-            yield DownloadProgressTask(self._progress, task_id)
+            yield DownloadProgressTask(progress, task_id)
         finally:
-            self._remove_task(task_id)
+            self._remove_task(progress, task_id)
 
-    def _add_task(self, description: str, total: int | None) -> TaskID:
-        """Start the display when registering its first task."""
+    def _create_progress(self) -> Progress:
+        """Create a progress display for one download lifecycle."""
+        return Progress(
+            TextColumn("[bold blue]{task.description}", justify="right"),
+            BarColumn(bar_width=None),
+            "[progress.percentage]{task.percentage:>3.1f}%",
+            "•",
+            DownloadColumn(),
+            console=self._console,
+            auto_refresh=self._auto_refresh,
+        )
+
+    def _add_task(
+        self,
+        description: str,
+        total: int | None,
+    ) -> tuple[Progress, TaskID]:
+        """Start a new display when registering the first task."""
         with self._lock:
-            should_start = not self._task_ids
-            if should_start:
-                self._progress.start()
+            progress = self._progress
+            if progress is None:
+                progress = self._create_progress()
+                try:
+                    progress.start()
+                except Exception:
+                    if progress.live.is_started:
+                        progress.stop()
+                    raise
+                self._progress = progress
 
             try:
-                task_id = self._progress.add_task(description, total=total)
+                task_id = progress.add_task(description, total=total)
             except Exception:
-                if should_start:
-                    self._progress.stop()
+                if not self._task_ids:
+                    self._stop_progress(progress)
                 raise
 
             self._task_ids.add(task_id)
-            return task_id
+            return progress, task_id
 
-    def _remove_task(self, task_id: TaskID) -> None:
-        """Stop the display after releasing its final task."""
+    def _remove_task(self, progress: Progress, task_id: TaskID) -> None:
+        """Stop and discard the display after releasing its final task."""
         with self._lock:
             self._task_ids.remove(task_id)
             try:
-                self._progress.remove_task(task_id)
+                progress.remove_task(task_id)
             finally:
                 if not self._task_ids:
-                    self._progress.stop()
+                    self._stop_progress(progress)
+
+    def _stop_progress(self, progress: Progress) -> None:
+        """Stop and discard a completed progress display."""
+        try:
+            progress.stop()
+        finally:
+            self._progress = None
 
 
 download_progress = DownloadProgress()
