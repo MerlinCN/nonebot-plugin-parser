@@ -1,7 +1,30 @@
 import asyncio
 
 import pytest
+import msgspec
 from nonebot import logger
+
+
+def test_initial_state_normalizes_javascript_values() -> None:
+    """验证空 Set 和 undefined 可解码，字符串中的同名文本保持原样。"""
+    from nonebot_plugin_parser.parsers import XiaoHongShuParser
+
+    html = (
+        '<script>window.__INITIAL_STATE__={"empty":new Set([]),'
+        '"bare":Set([]),"missing":undefined,"text":"undefined new Set([])",'
+        r'"quoted":"\"Set([])\" undefined"}'
+        "</script>"
+    )
+
+    raw = XiaoHongShuParser()._extract_initial_state_raw(html)
+
+    assert msgspec.json.decode(raw) == {
+        "empty": [],
+        "bare": [],
+        "missing": None,
+        "text": "undefined new Set([])",
+        "quoted": '"Set([])" undefined',
+    }
 
 
 @pytest.mark.asyncio

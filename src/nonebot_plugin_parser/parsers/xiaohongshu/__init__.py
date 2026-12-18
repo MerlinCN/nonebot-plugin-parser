@@ -138,9 +138,22 @@ class XiaoHongShuParser(BaseParser):
         return result
 
     def _extract_initial_state_raw(self, html: str) -> str:
+        """提取页面初始状态，将字符串外的 undefined 和空 Set 转为 JSON 值。"""
         pattern = r"window\.__INITIAL_STATE__=(.*?)</script>"
         matched = re.search(pattern, html)
         if not matched:
             raise ParseException("小红书分享链接失效或内容已删除")
 
-        return matched.group(1).replace("undefined", "null")
+        # 优先匹配完整的 JSON 字符串，避免误改转义引号后的正文。
+        tokens = r'"(?:\\.|[^"\\])*"|(?<![\w$.])(?:undefined|(?:new\s+)?Set\(\[\]\))(?![\w$])'
+
+        def normalize(match: re.Match[str]) -> str:
+            """保留完整字符串并转换匹配到的 JavaScript 值。"""
+            value = match[0]
+            if value.startswith('"'):
+                return value
+            if value == "undefined":
+                return "null"
+            return "[]"
+
+        return re.sub(tokens, normalize, matched.group(1))
