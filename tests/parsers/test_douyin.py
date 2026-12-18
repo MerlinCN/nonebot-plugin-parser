@@ -1,4 +1,3 @@
-import asyncio
 from pathlib import Path
 
 import httpx
@@ -128,15 +127,14 @@ async def test_slides():
     logger.success(f"抖音静态图集解析成功 {static_image_url}")
 
 
-async def test_live_photo_contents(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
-    """Live Photo 应建模为可合并的 GIF 内容，且不重复添加静态封面。"""
+async def test_images_without_clip_type_are_static(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """缺少 clip_type 的图集只下载静态图片，即使图片带有视频信息。"""
     from nonebot_plugin_parser.parsers import DouyinParser
     from nonebot_plugin_parser.download import downloader
 
     fixture_path = Path(__file__).with_name("douyin_live_photo.json")
     response_content = fixture_path.read_bytes()
     downloaded_images: list[str] = []
-    downloaded_videos: list[str] = []
 
     async def request(
         client: httpx.AsyncClient,
@@ -158,49 +156,25 @@ async def test_live_photo_contents(monkeypatch: pytest.MonkeyPatch, tmp_path: Pa
         downloaded_images.append(url)
         return tmp_path / f"{img_name or len(downloaded_images)}.jpg"
 
-    def download_video(
-        url: str,
-        *,
-        video_name: str | None = None,
-        ext_headers: dict[str, str] | None = None,
-    ) -> asyncio.Task[Path]:
-        """记录视频下载并返回测试任务。"""
-        del ext_headers
-        downloaded_videos.append(url)
-
-        async def download() -> Path:
-            return tmp_path / f"{video_name or len(downloaded_videos)}.mp4"
-
-        return asyncio.create_task(download())
-
-    async def convert_gif(video_path: Path) -> Path:
-        """返回转换后的 GIF 测试路径。"""
-        return video_path.with_suffix(".gif")
+    def unexpected_video(url: str, **kwargs: object) -> None:
+        """静态图集触发视频下载时立即报错。"""
+        pytest.fail(f"意外下载视频 {url}")
 
     monkeypatch.setattr(httpx.AsyncClient, "get", request)
     monkeypatch.setattr(downloader, "download_img", download_image)
-    monkeypatch.setattr(downloader, "download_video", download_video)
-    monkeypatch.setattr("nonebot_plugin_parser.utils.convert_video_to_gif", convert_gif)
+    monkeypatch.setattr(downloader, "download_video", unexpected_video)
 
     result = await DouyinParser().parse_aweme("7632899651956323685")
-    await asyncio.gather(*(content.gif_path.get() for content in result.video_contents if content.gif_path))
     await result.ensure_downloads_complete(suppress_errors=False)
 
-    expected_covers = {"https://example.com/avatar.jpg", *[f"https://example.com/cover-{i}.jpg" for i in range(1, 12)]}
-    expected_videos = {
-        f"https://aweme.snssdk.com/aweme/v1/play/?video_id=live-photo-{i}&ratio=1080p&line=0" for i in range(1, 12)
-    }
-
-    assert len(result.contents) == 11
-    assert result.img_contents == []
-    assert all(content.is_gif for content in result.video_contents)
-    assert all(content.cover and content.gif_path for content in result.video_contents)
-    assert set(downloaded_images) == expected_covers
-    assert set(downloaded_videos) == expected_videos
+    expected_images = {f"https://example.com/static-{i}.jpg" for i in range(1, 12)}
+    assert len(result.img_contents) == len(expected_images)
+    assert not result.video_contents
+    assert set(downloaded_images) == {"https://example.com/avatar.jpg", *expected_images}
 
 
-async def test_non_original_music_keeps_video(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
-    """非原声音乐不应导致普通视频被丢弃。"""
+async def test_non_original_music_keeps_video(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """带非原声配乐的普通视频只发送主视频。"""
     from nonebot_plugin_parser.parsers import DouyinParser
     from nonebot_plugin_parser.download import downloader
     from nonebot_plugin_parser.parsers.douyin.aweme import (
@@ -294,7 +268,6 @@ async def test_non_original_music_keeps_video(monkeypatch: pytest.MonkeyPatch, t
     result = await DouyinParser().parse_aweme("video-with-music")
     await result.ensure_downloads_complete(suppress_errors=False)
 
-    assert len(result.audio_contents) == 1
-    assert len(result.video_contents) == 1
-    assert not result.video_contents[0].is_gif
-    assert len(result.contents) == 2
+    assert result.video is not None
+    assert not result.audio_contents
+    assert len(result.contents) == 1

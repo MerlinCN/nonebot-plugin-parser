@@ -37,10 +37,10 @@ class Video(Struct):
 class Image(Struct):
     url_list: list[str]
     uri: str = field(default="")
-    live_photo_type: int | None = field(default=None)
-    """非空时为 Live Photo"""
+    clip_type: int | None = field(default=None)
+    """=2 or None 是普通图片"""
     video: Video | None = field(default=None)
-    """图片关联的视频资源"""
+    """Live Photo 视频"""
 
 
 class MusicPlayUrl(Struct):

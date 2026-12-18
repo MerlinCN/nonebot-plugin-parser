@@ -39,11 +39,7 @@ uvx prek run --all-files
 uvx typos
 ```
 
-Parser tests are live integration tests against third-party sites and download real media; they can fail because of credentials, rate limits, expired CDN URLs, or upstream changes. They use values from `.env.test`. Parser/media tests require FFmpeg, YouTube/TikTok tests require Deno for yt-dlp, and render tests require the html-rendering extras plus Chromium:
-
-```bash
-uv run playwright install chromium-headless-shell
-```
+解析器测试包含离线回归用例和真实站点集成用例。集成测试使用 `.env.test` 的配置并下载媒体，可能受凭证、限流、CDN 链接过期或站点变更影响。媒体测试需要 FFmpeg，YouTube 和 TikTok 测试需要 Deno。HTML 渲染测试使用项目依赖 `takumi-py`。
 
 CI tests Python 3.10–3.14 against both supported Pydantic generations. To reproduce either dependency variant:
 
@@ -73,8 +69,8 @@ The package is a NoneBot2 plugin whose runtime path is:
 ### Downloading, rendering, and messaging
 
 - `download/` owns global downloader instances. `StreamDownloader` streams through httpx, retries HTTP failures with curl-cffi, enforces configured file-size limits, and stores files in the localstore cache. `YtdlpDownloader` is an optional wrapper for YouTube/TikTok extraction and downloads. FFmpeg transformations and cache-safe file operations are in `utils.py`.
-- `renders/__init__.py` selects one renderer from `parser_render_type` at import time. `DefaultRenderer` emits text and media directly, `CommonRenderer` builds the default PIL card, and `HtmlRenderer` uses the optional HTML renderer. `BaseRenderer` contains shared media resolution, merged-forward behavior, rendered-image caching, and URL appending.
-- `helper.py` is the adapter-neutral boundary. It converts local paths/bytes into Alconna UniSeg segments, constructs forwarded messages, and manages reaction status around parser commands. Keep adapter-specific concerns out of parsers and renderers when this layer can express them.
+- `renders/__init__.py` 在导入时根据 `parser_render_type` 选择渲染器。`DefaultRenderer` 直接发送文本和媒体，`CommonRenderer` 生成 PIL 卡片，`takumi` 和 `htmlrender` 均使用 `HtmlRenderer` 通过 `takumi-py` 渲染模板。`BaseRenderer` 负责媒体解析、合并转发、图片缓存和链接追加。
+- `helper.py` 封装适配器差异，将本地路径或字节转换为 Alconna UniSeg 消息段并构造转发消息。`parser_reaction_enabled` 控制解析命令的表情回应，默认开启。
 
 ## Tests
 
