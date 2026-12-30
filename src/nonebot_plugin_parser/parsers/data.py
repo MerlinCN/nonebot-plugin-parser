@@ -43,6 +43,8 @@ class VideoContent(MediaContent):
     """是否是 GIF"""
     gif_path: PathTask | None = None
     """视频转为 GIF 的路径"""
+    is_live_photo: bool = False
+    """实况照片随图集转发，封面仅用于预览。"""
 
     @property
     def display_duration(self) -> str | None:
@@ -148,11 +150,11 @@ class ParseResult:
 
     @property
     def video(self) -> VideoContent | None:
-        """主视频 (只有 contents 首项为视频的时候才返回 否则为 None)"""
+        """仅当内容是单个普通视频时返回主视频。"""
         if len(self.contents) != 1:
             return None
         cont = self.contents[0]
-        return cont if isinstance(cont, VideoContent) and not cont.is_gif else None
+        return cont if isinstance(cont, VideoContent) and not (cont.is_gif or cont.is_live_photo) else None
 
     @video.setter
     def video(self, video: VideoContent | None):
