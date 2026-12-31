@@ -35,7 +35,7 @@ class BaseRenderer(ABC):
         """按图集顺序合并实况与静态图片，普通视频和语音独立发送。"""
         failed_count = 0
         mergeable_segs: list[ForwardNodeInner] = []
-        need_forward = pconfig.need_forward_contents
+        need_forward = pconfig.need_forward_contents or self.result.is_video_album
 
         def on_error(e: Exception) -> None:
             """只统计未被主动忽略的下载失败。"""

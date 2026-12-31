@@ -125,6 +125,8 @@ class ParseResult:
     """转发的内容"""
     render_image: Path | None = None
     """渲染图片"""
+    is_video_album: bool = False
+    """主视频后跟独立转发的附图，仍使用视频封面渲染总览。"""
 
     @property
     def header(self) -> str | None:
@@ -150,8 +152,8 @@ class ParseResult:
 
     @property
     def video(self) -> VideoContent | None:
-        """仅当内容是单个普通视频时返回主视频。"""
-        if len(self.contents) != 1:
+        """返回单个普通视频或带附图笔记的主视频。"""
+        if not self.contents or (len(self.contents) > 1 and not self.is_video_album):
             return None
         cont = self.contents[0]
         return cont if isinstance(cont, VideoContent) and not (cont.is_gif or cont.is_live_photo) else None
